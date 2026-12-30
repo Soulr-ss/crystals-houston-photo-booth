@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Send a message to the Crystals Houston Photo Booth team." />
+    <meta name="theme-color" content="#0d47a1" />
+    <title>Email the team | Crystals Houston Photo Booth</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Fraunces:ital,opsz,wght,SOFT@0,9..144,500..700,100;1,9..144,400..600,100&family=Figtree:wght@400..800&family=Reenie+Beanie&display=swap"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body class="contact-page">
+    <main class="contact-page-inner">
+      <a class="brand-name" href="index.html">Crystals Houston Photo Booth</a>
+      <div class="booking-form-card">
+        <form id="contact-form">
+          <h1>Email the team</h1>
+          <p>Ask a question or tell us what you’re planning. We’ll reply to your email address.</p>
+          <div class="form-field">
+            <label for="contact-name">Your name</label>
+            <input id="contact-name" name="name" autocomplete="name" maxlength="80" required />
+          </div>
+          <div class="form-field">
+            <label for="contact-address">Email address</label>
+            <input
+              id="contact-address"
+              name="email"
+              type="email"
+              autocomplete="email"
+              maxlength="200"
+              required
+            />
+          </div>
+          <div class="form-field">
+            <label for="contact-message">Message</label>
+            <textarea id="contact-message" name="message" maxlength="2000" required></textarea>
+          </div>
+          <div class="form-trap" aria-hidden="true">
+            <label for="contact-website">Leave this empty</label>
+            <input id="contact-website" name="website" tabindex="-1" autocomplete="off" />
+          </div>
+          <p class="form-message" id="contact-status" role="status"></p>
+          <button class="button" type="submit">Send message</button>
+        </form>
+        <div id="contact-done" tabindex="-1" hidden>
+          <h1>Message sent</h1>
+          <p>We’ll reply by email. You can close this tab.</p>
+        </div>
+      </div>
+    </main>
+    <script src="config.js"></script>
+    <script>
+      const form = document.querySelector('#contact-form');
+      const status = document.querySelector('#contact-status');
+      const done = document.querySelector('#contact-done');
+      const button = form.querySelector('button');
+
+      form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        if (button.disabled) return;
+        button.disabled = true;
+        status.textContent = 'Sending your message…';
+        const result = await sendToTeam({
+          type: 'contact',
+          ...Object.fromEntries(new FormData(form)),
+        });
+        button.disabled = false;
+        status.textContent = result.ok ? '' : result.error;
+        if (!result.ok) return;
+        form.hidden = true;
+        done.hidden = false;
+        done.focus();
+      });
+    </script>
+  </body>
+</html>
